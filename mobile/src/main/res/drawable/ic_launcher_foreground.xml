@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Crimson Heart -->
+    <path
+        android:fillColor="#E53935"
+        android:pathData="M54,78.5 C54,78.5 30,63.5 30,46.5 C30,37.8 36.8,31.5 44.5,31.5 C49.1,31.5 52.4,34.0 54,37.2 C55.6,34.0 58.9,31.5 63.5,31.5 C71.2,31.5 78,37.8 78,46.5 C78,63.5 54,78.5 54,78.5 Z" />
+    <!-- Crisp White ECG Pulse Wave -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="3.6"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M29,53 L41,53 L46,42 L52,64 L58,46 L63,53 L79,53" />
+</vector>

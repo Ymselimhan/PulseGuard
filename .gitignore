@@ -1,0 +1,14 @@
+.gradle/
+build/
+*/build/
+.kotlin/
+local.properties
+.idea/
+.stfolder/
+.stignore
+*.apk
+*.aab
+*.iml
+.DS_Store
+memory-bank/
+.agents/
