@@ -11,18 +11,23 @@ android {
         applicationId = "com.yms.pulseguard"
         minSdk = 30
         targetSdk = 36
-        versionCode = 10
-        versionName = "1.4.4"
+        versionCode = 12
+        versionName = "1.5.1"
     }
 
     buildTypes {
         release {
             isMinifyEnabled = false
+            signingConfig = signingConfigs.getByName("debug")
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
         }
+    }
+
+    lint {
+        checkReleaseBuilds = false
     }
 
     compileOptions {

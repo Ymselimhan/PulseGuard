@@ -362,6 +362,14 @@ class PulseMonitorService : Service(), SensorEventListener {
                     lastValidHrTimeMs = now
                     consecutiveNoHrProbes = 0
                     PulseMonitorState.update { it.copy(heartRateBpm = bpm) }
+                    serviceScope.launch {
+                        EmergencySender.sendTelemetry(
+                            context = applicationContext,
+                            bpm = bpm,
+                            onBody = true,
+                            reason = "periodic"
+                        )
+                    }
 
                     val isCriticalHr = bpm < CRITICAL_LOW_HR || bpm >= CRITICAL_HIGH_HR
                     if (isCriticalHr) {

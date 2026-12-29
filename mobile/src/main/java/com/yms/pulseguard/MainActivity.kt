@@ -145,7 +145,31 @@ class MainActivity : ComponentActivity() {
                     saveOwnerName = { ContactStorage.setOwnerName(this, it) },
                     loadContacts = { ContactStorage.getContacts(this) },
                     saveContacts = { ContactStorage.saveContacts(this, it) },
-                    loadLogs = { ContactStorage.getLogs(this) }
+                    loadLogs = { ContactStorage.getLogs(this) },
+                    loadDomainUrl = { ContactStorage.getDomainUrl(this) },
+                    saveDomainUrl = { ContactStorage.setDomainUrl(this, it) },
+                    loadApiToken = { ContactStorage.getApiToken(this) },
+                    saveApiToken = { ContactStorage.setApiToken(this, it) },
+                    loadDomainVerified = { ContactStorage.isDomainVerified(this) },
+                    onVerifyDomain = { url, token ->
+                        val normalized = DomainTelemetryClient.normalizeUrl(url)
+                        ContactStorage.setDomainUrl(this, normalized)
+                        ContactStorage.setApiToken(this, token)
+                        val (ok, msg) = DomainTelemetryClient.verifyDomain(normalized, token)
+                        ContactStorage.setDomainVerified(this, ok)
+                        if (ok) ContactStorage.appendLog(this, "Domain doğrulandı: $normalized")
+                        ok to msg
+                    },
+                    onSendTestTelemetry = {
+                        val (ok, msg) = DomainTelemetryClient.sendTelemetry(
+                            context = this,
+                            bpm = 72,
+                            onBody = true,
+                            reason = "test"
+                        )
+                        if (ok) ContactStorage.appendLog(this, "Test nabız verisi gönderildi (72 BPM)")
+                        msg
+                    }
                 )
             }
         }
@@ -188,7 +212,14 @@ private fun PhoneCompanionScreen(
     saveOwnerName: (String) -> Unit,
     loadContacts: () -> List<EmergencyContact>,
     saveContacts: (List<EmergencyContact>) -> Unit,
-    loadLogs: () -> List<String>
+    loadLogs: () -> List<String>,
+    loadDomainUrl: () -> String,
+    saveDomainUrl: (String) -> Unit,
+    loadApiToken: () -> String,
+    saveApiToken: (String) -> Unit,
+    loadDomainVerified: () -> Boolean,
+    onVerifyDomain: (String, String) -> Pair<Boolean, String>,
+    onSendTestTelemetry: () -> String
 ) {
     var watchName by remember { mutableStateOf<String?>(null) }
     var ownerName by remember { mutableStateOf(loadOwnerName()) }
@@ -196,6 +227,11 @@ private fun PhoneCompanionScreen(
     var logs by remember { mutableStateOf(loadLogs()) }
     var newName by remember { mutableStateOf("") }
     var newPhone by remember { mutableStateOf("") }
+    var domainUrl by remember { mutableStateOf(loadDomainUrl()) }
+    var apiToken by remember { mutableStateOf(loadApiToken()) }
+    var domainVerified by remember { mutableStateOf(loadDomainVerified()) }
+    var domainStatus by remember { mutableStateOf("") }
+    var isVerifyingDomain by remember { mutableStateOf(false) }
     var statusToast by remember { mutableStateOf("") }
     var isSendingTest by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
@@ -269,6 +305,94 @@ private fun PhoneCompanionScreen(
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
+            }
+
+            // Pi 5 / Domain Verification
+            item {
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = CardDefaults.cardColors(containerColor = Color(0xFF1E1E24))
+                ) {
+                    Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text("Pi 5 Domain Doğrulaması", fontWeight = FontWeight.Bold)
+                            Text(
+                                text = if (domainVerified) "Doğrulandı ✓" else "Doğrulanmadı",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = if (domainVerified) Color(0xFF81C784) else Color(0xFFFFB74D),
+                                fontWeight = FontWeight.SemiBold
+                            )
+                        }
+                        OutlinedTextField(
+                            value = domainUrl,
+                            onValueChange = {
+                                domainUrl = it
+                                domainVerified = false
+                                saveDomainUrl(it)
+                            },
+                            label = { Text("Subdomain (ör. https://pulse.alanadin.com)") },
+                            singleLine = true,
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                        OutlinedTextField(
+                            value = apiToken,
+                            onValueChange = {
+                                apiToken = it
+                                domainVerified = false
+                                saveApiToken(it)
+                            },
+                            label = { Text("API Token") },
+                            singleLine = true,
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Button(
+                                enabled = !isVerifyingDomain,
+                                onClick = {
+                                    isVerifyingDomain = true
+                                    domainStatus = "Domain doğrulanıyor..."
+                                    scope.launch {
+                                        val (ok, msg) = withContext(Dispatchers.IO) {
+                                            onVerifyDomain(domainUrl, apiToken)
+                                        }
+                                        domainVerified = ok
+                                        domainStatus = msg
+                                        logs = loadLogs()
+                                        isVerifyingDomain = false
+                                    }
+                                },
+                                modifier = Modifier.weight(1f)
+                            ) {
+                                Text(if (isVerifyingDomain) "Kontrol..." else "Domaini Doğrula")
+                            }
+                            OutlinedButton(
+                                enabled = domainVerified && !isVerifyingDomain,
+                                onClick = {
+                                    scope.launch {
+                                        val msg = withContext(Dispatchers.IO) { onSendTestTelemetry() }
+                                        domainStatus = msg
+                                        logs = loadLogs()
+                                    }
+                                },
+                                modifier = Modifier.weight(0.9f)
+                            ) {
+                                Text("Test Gönder")
+                            }
+                        }
+                        if (domainStatus.isNotBlank()) {
+                            Text(
+                                text = domainStatus,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = if (domainVerified) Color(0xFF81C784) else Color(0xFFFFD54F)
+                            )
+                        }
+                    }
+                }
             }
 
             // Add Emergency Contact
