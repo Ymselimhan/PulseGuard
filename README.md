@@ -2,11 +2,15 @@
 
 # PulseGuard
 
-![Version](https://img.shields.io/badge/version-v1.4.4-red)
-![Platform](https://img.shields.io/badge/platform-Wear%20OS%204%2F5%2F6%20%26%20Android-blue)
+![Version](https://img.shields.io/badge/version-v1.5.1-red)
+![Platform](https://img.shields.io/badge/platform-Wear%20OS%204%2F5%2F6%2F7%20%26%20Android-blue)
 ![Tech](https://img.shields.io/badge/Kotlin-Jetpack%20Compose-purple)
 
 **PulseGuard** is a dual-module emergency safety application for **Wear OS** smartwatches (`:wear`) and paired **Android** smartphones (`:mobile`). It monitors wrist-worn heart rate and motion sensors in the background to detect potential emergencies—such as hard falls, prolonged immobility with missing pulse readings, or critical heart rate anomalies—and automatically dispatches GPS-tagged emergency SMS alerts via the paired phone if the wearer does not cancel the countdown.
+
+### What's New in `v1.5.1`
+- **Nova Watch Hub Bridge:** Signature-protected `HubBridgeReceiver` and dual-relay `EmergencySender` allowing the unified **Nova Watch Hub** (`com.nova.watchhub`) phone app to handle emergency SMS, fresh GPS, telemetry, and watch ACKs.
+- **Domain Telemetry Client:** Optional HTTPS `/verify` and `/api/telemetry` forwarding for self-hosted monitoring endpoints.
 
 ---
 

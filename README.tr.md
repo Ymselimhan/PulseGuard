@@ -2,11 +2,15 @@
 
 # PulseGuard
 
-![Sürüm](https://img.shields.io/badge/s%C3%BCr%C3%BCm-v1.4.4-red)
-![Platform](https://img.shields.io/badge/platform-Wear%20OS%204%2F5%2F6%20%26%20Android-blue)
+![Sürüm](https://img.shields.io/badge/s%C3%BCr%C3%BCm-v1.5.1-red)
+![Platform](https://img.shields.io/badge/platform-Wear%20OS%204%2F5%2F6%2F7%20%26%20Android-blue)
 ![Teknoloji](https://img.shields.io/badge/Kotlin-Jetpack%20Compose-purple)
 
 **PulseGuard**, **Wear OS** akıllı saatler (`:wear`) ve eşleştirilmiş **Android** telefonlar (`:mobile`) için geliştirilmiş çift modüllü bir acil durum güvenlik uygulamasıdır. Saatteki nabız ve hareket sensörlerini arka planda izleyerek sert düşme, uzun süreli hareketsizlikle birlikte nabız alınamaması veya kritik nabız değerleri gibi olası acil durumları algılar; kullanıcı geri sayımı iptal etmezse bağlı Android telefon üzerinden GPS konumlu acil durum SMS'i gönderir.
+
+### `v1.5.1` Yenilikleri
+- **Nova Watch Hub Köprüsü:** İmza korumalı `HubBridgeReceiver` ve çift yönlü `EmergencySender` ile birleşik **Nova Watch Hub** (`com.nova.watchhub`) telefon uygulaması üzerinden acil SMS, taze GPS, telemetri ve saat `ACK` dönüşü desteği.
+- **Domain Telemetri İstemcisi:** Kendi sunucunuz için isteğe bağlı HTTPS `/verify` ve `/api/telemetry` nabız/durum aktarımı.
 
 ---
 
